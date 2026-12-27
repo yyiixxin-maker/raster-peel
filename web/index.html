@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Raster Peel · Pixel inspector</title>
+    <style>
+      /* STYLES */
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="brand">
+        <svg viewBox="0 0 38 38" aria-hidden="true">
+          <path d="M4 31 18 5l16 26Z" fill="#412b71" />
+          <path d="M18 5 9 22l25 9Z" fill="#f26047" />
+          <path d="m9 22 11 4-16 5Z" fill="#faac54" />
+        </svg>
+        Raster Peel
+      </div>
+      <div class="sep"></div>
+      <span data-en="Software rasterizer">软件光栅化实验室</span>
+      <div class="space"></div>
+      <button id="language">English</button>
+      <button id="import">
+        <svg viewBox="0 0 24 24">
+          <path d="M3 17v4h18v-4M12 16V3m-5 5 5-5 5 5" /></svg
+        ><span data-en="Import OBJ">导入 OBJ</span>
+      </button>
+      <input type="file" id="file" accept=".obj,text/plain" />
+      <button id="export">
+        <svg viewBox="0 0 24 24">
+          <path d="M3 17v4h18v-4M12 3v13m-5-5 5 5 5-5" /></svg
+        ><span data-en="Save PNG">导出 PNG</span>
+      </button>
+    </header>
+    <main>
+      <p role="alert" id="error"></p>
+      <div class="stage">
+        <section class="workbench">
+          <div class="toolbar">
+            <select id="scene" aria-label="Scene">
+              <option value="tower" data-en="Beacon Island">灯塔岛</option>
+              <option value="courtyard" data-en="Perspective tiles">
+                透视棋盘
+              </option>
+            </select>
+            <nav aria-label="Render pass">
+              <button data-pass="color" data-en="Shaded">着色</button
+              ><button data-pass="wire" data-en="Edges">线框</button
+              ><button data-pass="normal" data-en="Normals">法线</button
+              ><button data-pass="depth" data-en="Depth">深度</button
+              ><button data-pass="overdraw" data-en="Overdraw">过度绘制</button>
+            </nav>
+          </div>
+          <div class="view" id="view">
+            <canvas
+              id="sceneCanvas"
+              tabindex="0"
+              role="img"
+              aria-label="Drag to orbit, click a rendered pixel or move the selection with arrow keys"
+            ></canvas>
+            <canvas id="overlay" aria-hidden="true"></canvas>
+            <div class="camera">
+              <button id="zoomIn" aria-label="Zoom in">+</button>
+              <button id="zoomOut" aria-label="Zoom out">−</button>
+              <button id="reset" aria-label="Reset camera">
+                <svg viewBox="0 0 24 24">
+                  <path d="M4 10a8 8 0 1 1 1 7M4 4v6h6" />
+                </svg>
+              </button>
+            </div>
+            <div id="heat" hidden>
+              <span>1</span><span>2</span><span>3</span><span>4</span
+              ><span>5</span><span>6</span><span>7+</span>
+            </div>
+            <div id="hint" data-en="Drag to orbit · Select a pixel to trace">
+              拖动旋转视角 · 点选像素查看来历
+            </div>
+          </div>
+          <div class="settings">
+            <label class="option"
+              ><input type="checkbox" id="aa" checked />4× MSAA</label
+            >
+            <label class="option" id="shadowLabel"
+              ><input type="checkbox" id="shadow" checked /><span
+                data-en="Shadows"
+                >阴影</span
+              ></label
+            >
+            <label class="option" id="perspLabel" hidden
+              ><input type="checkbox" id="persp" checked /><span
+                data-en="Correct UVs"
+                >透视校正</span
+              ></label
+            >
+            <span class="space"></span><span id="dimensions"></span>
+          </div>
+        </section>
+        <aside>
+          <div class="heading">
+            <h1 data-en="Pixel inspector">像素追踪</h1>
+            <span id="xy"></span>
+          </div>
+          <div class="pixel">
+            <canvas
+              id="loupe"
+              width="154"
+              height="154"
+              aria-label="11 by 11 pixel magnifier"
+            ></canvas>
+            <div>
+              <span class="caption" data-en="Resolved color">最终颜色</span>
+              <div class="hex"><i id="chip"></i><strong id="rgb"></strong></div>
+              <div class="caption" data-en="Sample">采样点</div>
+              <div class="samples" id="samples"></div>
+            </div>
+          </div>
+          <div id="contribution">
+            <div id="dotGrid" aria-hidden="true"></div>
+            <div>
+              <span class="caption" data-en="Sample color and offset"
+                >采样颜色与偏移</span
+              >
+              <div id="sampleDetail"></div>
+            </div>
+          </div>
+          <div class="heading trace">
+            <h2 data-en="Visible triangle">可见三角形</h2>
+            <span id="triid"></span>
+          </div>
+          <div id="attributes">
+            <div class="property">
+              <span data-en="Surface">表面</span><strong id="material"></strong>
+            </div>
+            <div class="property">
+              <span data-en="Depth">深度</span><strong id="z"></strong>
+            </div>
+            <div class="property"><span>UV</span><strong id="uv"></strong></div>
+            <div class="property">
+              <span data-en="Normal">法线</span><strong id="normal"></strong>
+            </div>
+            <h2 class="weightsHeading" data-en="Vertex weights">
+              三个顶点的权重
+            </h2>
+            <div class="bar" id="bar"><i></i><i></i><i></i></div>
+            <div id="weights"></div>
+          </div>
+          <div
+            id="empty"
+            hidden
+            data-en="This sample sees the background. Select a point on the mesh."
+          >
+            当前采样点落在背景上。点选模型中的位置试试。
+          </div>
+          <div class="heading trace">
+            <h2 data-en="Depth tests">深度测试</h2>
+            <span id="nHits"></span>
+          </div>
+          <div id="history"></div>
+        </aside>
+      </div>
+      <div class="foot">
+        <p id="why"></p>
+        <span id="counter"></span>
+      </div>
+      <details>
+        <summary data-en="How to read a pixel">怎样读懂一个像素</summary>
+        <p
+          data-en="Each row is a fragment at the chosen sample in submission order. A lower depth wins. The loupe shows the average of all samples. Vertex weights refer to the input triangle even after clipping."
+        >
+          深度列表按三角形的提交顺序排列，更小的深度通过测试。放大镜展示多重采样的平均颜色，顶点权重对应裁剪前的原始三角形。
+        </p>
+        <p
+          data-en="Try the floor in Perspective tiles. Toggle Correct UVs to compare screen-space interpolation with division by reciprocal depth. The renderer runs entirely on the CPU."
+        >
+          切到「透视棋盘」，点选地板并开关「透视校正」，观察斜向纹理在三角形交界处的变化。所有三角形都由
+          CPU 绘制。
+        </p>
+        <p
+          data-en="Local OBJ import supports positions, texture coordinates and convex faces. Maximum 2 MB and 12,000 triangles. Materials and external files are ignored."
+        >
+          本地 OBJ 支持顶点、纹理坐标和凸多边形，最多 2 MB、12,000
+          个三角形。材质和外部文件不会被读取。
+        </p>
+      </details>
+    </main>
+    <script>
+      /* PROGRAM */
+    </script>
+  </body>
+</html>

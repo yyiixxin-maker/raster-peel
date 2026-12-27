@@ -1,0 +1,7 @@
+* text=auto eol=lf
+*.png binary
+*.webp binary
+*.wasm binary
+*.fits binary
+docs/index.html linguist-generated=true
+*.obj text
