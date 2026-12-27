@@ -1,8 +1,8 @@
 # Raster Peel
 
-A CPU rasterizer with an interactive explanation for each pixel. [Download the offline viewer](https://github.com/yyiixxin-maker/raster-peel/raw/refs/heads/main/docs/index.html) and choose **English**. [中文](README.md) · [Pipeline notes](PIPELINE.md)
+A CPU rasterizer with an interactive explanation for each pixel. [Open the viewer](https://yyiixxin-maker.github.io/raster-peel/) or [download the offline version](https://github.com/yyiixxin-maker/raster-peel/raw/refs/heads/main/docs/index.html) and choose **English**. [中文](README.md) · [Pipeline notes](PIPELINE.md)
 
-![A procedural lighthouse island with pixel history](docs/preview.png)
+[![A procedural lighthouse island with pixel history](docs/preview.png)](https://yyiixxin-maker.github.io/raster-peel/)
 
 Drag to orbit. Click a pixel or use the arrow keys. The inspector shows the final color, sample locations, visible triangle, original vertex weights and the depth history in submission order. Compare the four samples at the red and white boundary. Switch to **Perspective tiles** and toggle **Correct UVs** to expose a texture seam.
 
